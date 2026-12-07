@@ -63,6 +63,12 @@ blockquote{margin:4px 0;font-size:15px}
 .roles b{display:block}
 footer{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;text-align:center;color:var(--mute);font-size:14px}
 footer a{color:var(--acc);font-weight:600}
+.mermaid{cursor:zoom-in}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99;display:none;overflow:auto;cursor:zoom-out;padding:48px 12px 12px}
+#zoom.on{display:block}
+#zoom .box{background:#fff;border-radius:10px;padding:12px;margin:0 auto;width:max-content;min-width:min(100%,900px)}
+#zoom svg{max-width:none!important;width:auto;height:auto;min-width:min(92vw,1400px)}
+#zoom .x{position:fixed;top:10px;right:14px;color:#fff;font-size:15px;background:rgba(255,255,255,.15);padding:4px 12px;border-radius:99px}
 </style>
 </head>
 <body>
@@ -98,21 +104,27 @@ footer a{color:var(--acc);font-weight:600}
 <b>整體改善全景</b>
 
 ```mermaid
-flowchart LR
-    subgraph 前端[業務前端 CRM]
-      A1[客戶主檔<br/>統編＋母院院區查重] --> A2[商機] --> A3[報價<br/>核准後才能外送]
+flowchart TB
+    subgraph S1[① 業務端 CRM]
+      direction LR
+      A[客戶主檔<br/>統編查重] --> B[商機] --> C[報價<br/>核准後才外送]
     end
-    subgraph 串接[自動串接]
-      B1[報價單號＋版本<br/>防重複建單]
-      B2[狀態即時回寫]
+    subgraph S2[② ERP 與交付]
+      direction LR
+      D[ERP 訂單] --> E[出貨<br/>序號批號] --> F[裝機驗收] --> G[開票收款]
     end
-    subgraph 後端[ERP 與服務]
-      C1[訂單] --> C2[出貨<br/>序號批號] --> C3[裝機驗收] --> C4[開票收款]
-      C3 --> C5[維修與保固]
+    subgraph S3[③ 售後]
+      direction LR
+      H[維修與保固]
     end
-    A3 --> B1 --> C1
-    C2 & C3 & C4 --> B2 --> A2
-    G[治理：權限、稽核、確效、資安] -.-> 前端 & 串接 & 後端
+    S1 ==>|自動送單・狀態即時回寫| S2
+    S2 ==> S3
+    classDef crm fill:#e3f2ef,stroke:#0f6e6e,color:#123
+    classDef erp fill:#fdf3dc,stroke:#b7862b,color:#321
+    classDef svc fill:#eee8f7,stroke:#6b55a3,color:#213
+    class A,B,C crm
+    class D,E,F,G erp
+    class H svc
 ```</div><div class="md">```mermaid
 flowchart LR
     subgraph 前端[業務前端 CRM]
@@ -157,7 +169,11 @@ flowchart TB
       direction LR
       E[客戶確認] --&gt; F[ERP 訂單] --&gt; G[出貨] --&gt; H[驗收・開票]
     end
-    D --&gt; E
+    S1 ==&gt;|送出已核准報價・狀態自動回寫 CRM| S2
+    classDef crm fill:#e3f2ef,stroke:#0f6e6e,color:#123
+    classDef erp fill:#fdf3dc,stroke:#b7862b,color:#321
+    class A,B,C,D crm
+    class E,F,G,H erp
 ```
 
 售後接續：驗收 → 產生設備履歷、保固起算 → 叫修以序號開單、帶出保固與 SLA。各階段狀態自動回寫 CRM。
@@ -555,10 +571,17 @@ document.querySelectorAll('.md').forEach(function(el){
     var d=document.createElement('div');d.className='mermaid';d.textContent=c.textContent;c.parentNode.replaceWith(d);
   });
 });
-mermaid.initialize({startOnLoad:false,theme:'default',flowchart:{useMaxWidth:true}});
+mermaid.initialize({startOnLoad:false,theme:'base',themeVariables:{primaryColor:'#e3f2ef',primaryBorderColor:'#0f6e6e',primaryTextColor:'#1f2328',lineColor:'#5b636d',clusterBkg:'#fafaf7',clusterBorder:'#d6d2c4',fontSize:'15px',edgeLabelBackground:'#ffffff'},flowchart:{useMaxWidth:true,padding:18,nodeSpacing:40,rankSpacing:60}});
 function renderIn(root){var n=root.querySelectorAll('.mermaid:not([data-processed])');if(n.length)mermaid.run({nodes:n});}
 document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)renderIn(d);});});
 renderIn(document.querySelector('.summary').nextElementSibling);
+</script>
+<div id="zoom"><span class="x">點任意處關閉 ✕</span><div class="box"></div></div>
+<script>
+(function(){var z=document.getElementById('zoom'),bx=z.querySelector('.box');
+document.addEventListener('click',function(e){var m=e.target.closest('.mermaid');if(!m||!m.querySelector('svg'))return;
+bx.innerHTML=m.innerHTML;var v=bx.querySelector('svg');v.removeAttribute('style');v.removeAttribute('width');z.classList.add('on');document.body.style.overflow='hidden';});
+z.addEventListener('click',function(){z.classList.remove('on');bx.innerHTML='';document.body.style.overflow='';});})();
 </script>
 </body>
 </html>
