@@ -77,7 +77,7 @@ footer a{color:var(--acc);font-weight:600}
 <h1>結果呈現形式</h1>
 <p>醫療器材公司 CRM／ERP 流程整合情境題：對話紀錄、提問內容與 AI 回答（2026-12-07）</p>
 </header>
-<nav><a href="#s1">① 對話連結</a><a href="#s2">② 提問內容</a><a href="#s3">③ AI 回答</a></nav>
+<nav><a href="#s1">① 對話連結</a><a href="#s2">② 提問內容</a><a href="#s3">③ AI 回答</a><a href="#s4">作答框架</a></nav>
 
 <section id="s1">
 <h2><span class="n">1</span>對話連結</h2>
@@ -97,50 +97,29 @@ footer a{color:var(--acc);font-weight:600}
 <h2><span class="n">3</span>AI 回答內容</h2>
 <p class="sub">每題先列題目原文，再列結論與做法；點標題展開。</p>
 <details class="card"><summary>情境背景（題目原文）</summary><div class="qbox intro"><p>助理工程師面試情境題</p><p>企業 CRM、報價、日報與 ERP 整合流程分析</p><p>情境背景</p><p>某醫療器材公司近年業務持續成長，內部累積了大量客戶資料、商機、報價、維修紀錄與訂單資訊。目前公司同時使用 CRM、ERP、維修系統、簽核系統，以及部分 Excel 或人工表單來完成日常作業。</p><p>在現行流程中，業務人員會先建立客戶資料與商機，再依照客戶需求製作報價單。報價單需要先經過主管確認，業務人員才能將報價單列印或提供給客戶。客戶確認報價後，正式訂單、出貨、庫存與帳務則由 ERP 系統處理；後續若有設備維修或保養需求，相關紀錄則保存在維修系統中。</p><p>由於資料分散在不同系統，使用者常需要重複輸入或跨系統查詢資料。同一個客戶可能在不同系統中有不同名稱、聯絡人或識別資料，導致後續商機追蹤、報價確認、訂單狀態查詢與維修紀錄管理都變得不夠即時與一致。</p><p>公司希望啟動一個企業系統導入與流程改善專案，重新整理客戶資料、商機流程、報價流程、日報管理、權限控管，以及 CRM 與 ERP 之間的資料交換方式。</p><p>你在此專案中擔任助理工程師，需要協助顧問、專案經理或工程師理解流程、整理需求、設計欄位、撰寫測試案例，並在發現問題時能清楚描述問題情境、重現步驟與可能原因。</p></div><div style="height:14px"></div></details>
-<div class="summary"><div class="lbl">一句話總結</div>這家公司的根本問題是<b>同一個客戶在不同系統裡不是同一筆資料，也沒定義哪個系統說了算</b>。解法是：先定客戶主檔與欄位歸屬，再讓「商機 → 報價 → 核准 → 訂單 → 出貨 → 驗收 → 開票」在系統裡串成一條線，關鍵規則（未核准不能給客戶、改單要重審）由系統強制，不靠人自律。
-
----
-
-<b>整體改善全景</b>
-
-```mermaid
+<div class="summary"><div class="lbl">一句話總結</div>這家公司的根本問題是<b>同一個客戶在不同系統裡不是同一筆資料，也沒定義哪個系統說了算</b>。解法是：先定客戶主檔與欄位歸屬，再讓「商機 → 報價 → 核准 → 訂單 → 出貨 → 驗收 → 開票」在系統裡串成一條線，關鍵規則（未核准不能給客戶、改單要重審）由系統強制，不靠人自律。</div>
+<div class="lbl" style="margin:18px 0 0">整體改善全景（點圖可放大）</div><div class="md" id="overview">```mermaid
 flowchart TB
     subgraph S1[① 業務端 CRM]
       direction LR
-      A[客戶主檔<br/>統編查重] --> B[商機] --> C[報價<br/>核准後才外送]
+      A[客戶主檔&lt;br/&gt;統編查重] --&gt; B[商機] --&gt; C[報價&lt;br/&gt;核准後才外送]
     end
     subgraph S2[② ERP 與交付]
       direction LR
-      D[ERP 訂單] --> E[出貨<br/>序號批號] --> F[裝機驗收] --> G[開票收款]
+      D[ERP 訂單] --&gt; E[出貨&lt;br/&gt;序號批號] --&gt; F[裝機驗收] --&gt; G[開票收款]
     end
     subgraph S3[③ 售後]
       direction LR
       H[維修與保固]
     end
-    S1 ==>|自動送單・狀態即時回寫| S2
-    S2 ==> S3
+    S1 ==&gt;|自動送單・狀態即時回寫| S2
+    S2 ==&gt; S3
     classDef crm fill:#e3f2ef,stroke:#0f6e6e,color:#123
     classDef erp fill:#fdf3dc,stroke:#b7862b,color:#321
     classDef svc fill:#eee8f7,stroke:#6b55a3,color:#213
     class A,B,C crm
     class D,E,F,G erp
     class H svc
-```</div><div class="md">```mermaid
-flowchart LR
-    subgraph 前端[業務前端 CRM]
-      A1[客戶主檔&lt;br/&gt;統編＋母院院區查重] --&gt; A2[商機] --&gt; A3[報價&lt;br/&gt;核准後才能外送]
-    end
-    subgraph 串接[自動串接]
-      B1[報價單號＋版本&lt;br/&gt;防重複建單]
-      B2[狀態即時回寫]
-    end
-    subgraph 後端[ERP 與服務]
-      C1[訂單] --&gt; C2[出貨&lt;br/&gt;序號批號] --&gt; C3[裝機驗收] --&gt; C4[開票收款]
-      C3 --&gt; C5[維修與保固]
-    end
-    A3 --&gt; B1 --&gt; C1
-    C2 &amp; C3 &amp; C4 --&gt; B2 --&gt; A2
-    G[治理：權限、稽核、確效、資安] -.-&gt; 前端 &amp; 串接 &amp; 後端
 ```</div>
 <details class="card q" id="q1"><summary><span class="num">1</span>需求理解</summary>
 <div class="qbox"><div class="lbl">題目</div><p>請用自己的話說明，這家公司目前遇到的主要問題是什麼？請至少回答：為什麼多套系統會造成管理困難？客戶資料重複或不一致可能造成什麼問題？為什麼商機、報價、訂單、出貨狀態需要串接？為什麼業務日報應該和客戶或商機資料有關聯？如果你是助理工程師，你會先協助整理哪些資訊？</p></div>
@@ -567,6 +546,39 @@ flowchart LR
 
 
 
+<section id="s4">
+<h2><span class="n">＋</span>我的作答框架</h2>
+<p class="sub">我怎麼用 AI 完成這份作答（點圖可放大）。</p>
+<div class="md" id="framework">```mermaid
+flowchart TB
+    subgraph S1[① 中控：分工與規則]
+      direction LR
+      A[中控 session&lt;br/&gt;設定目標與限制] --&gt; B[開出作答 session] --&gt; C[開出審核 session]
+    end
+    subgraph S2[② 作答與改寫]
+      direction LR
+      D[依原題 8 題作答&lt;br/&gt;先結論、再問題] --&gt; E[整合成單一文件&lt;br/&gt;正文 8 題＋附錄]
+    end
+    subgraph S3[③ 評審機制：每輪換全新評審]
+      direction LR
+      F[八個利害關係人&lt;br/&gt;只評解方是否符合需求] --&gt; G[專找導入會踩到的漏洞&lt;br/&gt;缺預算／資料量不扣分] --&gt; H[依意見改寫&lt;br/&gt;進下一輪]
+    end
+    S4[④ 定稿：整理成本網站]
+    S1 ==&gt; S2 ==&gt; S3 ==&gt;|多輪後| S4
+    classDef a fill:#e3f2ef,stroke:#0f6e6e,color:#123
+    classDef b fill:#fdf3dc,stroke:#b7862b,color:#321
+    classDef c fill:#eee8f7,stroke:#6b55a3,color:#213
+    class A,B,C a
+    class D,E b
+    class F,G,H c
+```</div>
+<ul class="sub">
+<li><b>中控</b>：一個統籌 session 負責開出作答與審核 session，並設定規則（先講重點、不編造經驗與數字）。</li>
+<li><b>改寫</b>：答案維持原題 8 題的框架，每題先結論、再可能的問題；補充細節一律放附錄。</li>
+<li><b>評審機制</b>：評審扮演導入案的八個利害關係人（成本、執行、業務、技術、資安、法規品質、售後維修、財會），每輪換全新評審，只找漏洞、不衝分數。</li>
+</ul>
+</section>
+
 <footer>想多了解我：<a href="https://vayne-1019.github.io/" target="_blank" rel="noopener">作品集 ↗</a></footer>
 </div>
 <script src="vendor/marked.min.js"></script>
@@ -582,7 +594,7 @@ document.querySelectorAll('.md').forEach(function(el){
 mermaid.initialize({startOnLoad:false,theme:'base',themeVariables:{primaryColor:'#e3f2ef',primaryBorderColor:'#0f6e6e',primaryTextColor:'#1f2328',lineColor:'#5b636d',clusterBkg:'#fafaf7',clusterBorder:'#d6d2c4',fontSize:'15px',edgeLabelBackground:'#ffffff'},flowchart:{useMaxWidth:true,padding:18,nodeSpacing:40,rankSpacing:60}});
 function renderIn(root){var n=root.querySelectorAll('.mermaid:not([data-processed])');if(n.length)mermaid.run({nodes:n});}
 document.querySelectorAll('details').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)renderIn(d);});});
-renderIn(document.querySelector('.summary').nextElementSibling);
+renderIn(document.getElementById("overview"));renderIn(document.getElementById("framework"));
 </script>
 <div id="zoom"><span class="x">點任意處關閉 ✕</span><div class="box"></div></div>
 <script>
